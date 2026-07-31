@@ -5,11 +5,17 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/WelintonJunior/darktube-lib/utils"
 	"github.com/WelintonJunior/yangcs/infraestructure"
 	"github.com/WelintonJunior/yangcs/internal/worker"
 )
 
 func main() {
+	var err error
+	if err = utils.LoadEnvMem(); err != nil {
+		panic(err)
+	}
+
 	migrateCmd := flag.NewFlagSet("migrate", flag.ExitOnError)
 	migrateOp := migrateCmd.String("o", "", "operação: up ou down")
 
