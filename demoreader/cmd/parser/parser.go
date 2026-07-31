@@ -5,6 +5,7 @@ import (
 
 	"github.com/WelintonJunior/yangcs/cmd/parser/context"
 	"github.com/WelintonJunior/yangcs/cmd/parser/handlers"
+	"github.com/WelintonJunior/yangcs/domain"
 	dem "github.com/markus-wa/demoinfocs-golang/v4/pkg/demoinfocs"
 	"gorm.io/gorm"
 )
@@ -13,6 +14,7 @@ type DemoParser struct {
 	db *gorm.DB
 
 	playerHandler *handlers.PlayerHandler
+	matchHandler  *handlers.MatchHandler
 	roundHandler  *handlers.RoundHandler
 	killHandler   *handlers.KillHandler
 	weaponHandler *handlers.WeaponHandler
@@ -25,6 +27,7 @@ func New(db *gorm.DB) *DemoParser {
 		db: db,
 
 		playerHandler: handlers.NewPlayerHandler(),
+		matchHandler:  handlers.NewMatchHandler(),
 		roundHandler:  handlers.NewRoundHandler(),
 		killHandler:   handlers.NewKillHandler(),
 		weaponHandler: handlers.NewWeaponHandler(),
@@ -33,7 +36,7 @@ func New(db *gorm.DB) *DemoParser {
 	}
 }
 
-func (p *DemoParser) Parse(path string) error {
+func (p *DemoParser) Parse(path string, demo domain.Demo) error {
 
 	file, err := os.Open(path)
 	if err != nil {
@@ -45,6 +48,11 @@ func (p *DemoParser) Parse(path string) error {
 	defer parser.Close()
 
 	match := context.NewMatchContext()
+
+	match.Demo = demo
+	match.Match.MatchID = int(demo.MatchID)
+	match.Match.Format = demo.Format
+	match.Match.Event = demo.Event
 
 	p.registerHandlers(parser, match)
 
@@ -58,6 +66,8 @@ func (p *DemoParser) Parse(path string) error {
 func (p *DemoParser) registerHandlers(parser dem.Parser, match *context.MatchContext) {
 
 	p.playerHandler.RegisterPlayerHandlers(parser, match)
+
+	p.matchHandler.RegisterMatchHandlers(parser, match)
 
 	p.roundHandler.RegisterRoundHandlers(parser, match)
 

@@ -8,6 +8,8 @@ type Demo struct {
 	FileName     string  `json:"file_name"`
 	MetaFileName string  `json:"meta_file_name"`
 	HLTVDemoID   int     `json:"hltv_demo_id"`
+	Format       string  `json:"format"`
+	Event        string  `json:"event"`
 	Downloaded   bool    `gorm:"default:false"`
 	Parsed       bool    `gorm:"default:false"`
 	Deleted      bool    `gorm:"default:false"`

@@ -23,4 +23,8 @@ type Match struct {
 	RoundsPlayed int       `json:"rounds_played"`
 	WinnerSide   string    `json:"winner_side"`
 	MatchURL     string    `json:"match_url"`
+
+	Team1Name  string `gorm:"-"`
+	Team2Name  string `gorm:"-"`
+	WinnerName string `gorm:"-"`
 }

@@ -146,7 +146,7 @@ func (w *Worker) ParseDemos() error {
 
 			log.Printf("Parsing demo: %s\n", demoFilePath)
 
-			if err := w.parser.Parse(demoFilePath); err != nil {
+			if err := w.parser.Parse(demoFilePath, demo); err != nil {
 				log.Printf("erro ao parsear %s: %v", demoFilePath, err)
 				continue
 			}

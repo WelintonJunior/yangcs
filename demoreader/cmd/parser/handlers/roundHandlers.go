@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"log"
+
 	"github.com/WelintonJunior/yangcs/cmd/parser/context"
 	"github.com/WelintonJunior/yangcs/domain"
 	dem "github.com/markus-wa/demoinfocs-golang/v4/pkg/demoinfocs"
@@ -20,7 +22,6 @@ func (h *RoundHandler) RegisterRoundHandlers(
 ) {
 
 	p.RegisterEventHandler(func(e events.RoundStart) {
-
 		round := &domain.Round{
 			MatchID: match.Match.ID,
 			Number:  len(match.Rounds) + 1,
@@ -47,47 +48,72 @@ func (h *RoundHandler) RegisterRoundHandlers(
 
 	p.RegisterEventHandler(func(e events.RoundEnd) {
 
+		log.Println("Winner:", e.Winner)
+
+		if e.WinnerState != nil {
+			log.Println("WinnerState:", e.WinnerState.ClanName())
+		} else {
+			log.Println("WinnerState = nil")
+		}
+
+		log.Println("CT:", p.GameState().TeamCounterTerrorists().ClanName())
+		log.Println("T :", p.GameState().TeamTerrorists().ClanName())
+
 		if match.CurrentRound == nil {
 			return
 		}
 
+		round := match.CurrentRound
+
 		switch e.Winner {
 
 		case common.TeamCounterTerrorists:
-			match.CurrentRound.WinnerSide = "CT"
+			round.WinnerSide = "CT"
+
+			if e.WinnerState != nil {
+				round.WinnerTeamName = e.WinnerState.ClanName()
+			} else {
+				round.WinnerTeamName = p.GameState().TeamCounterTerrorists().ClanName()
+			}
 
 		case common.TeamTerrorists:
-			match.CurrentRound.WinnerSide = "T"
+			round.WinnerSide = "T"
+
+			if e.WinnerState != nil {
+				round.WinnerTeamName = e.WinnerState.ClanName()
+			} else {
+				round.WinnerTeamName = p.GameState().TeamTerrorists().ClanName()
+			}
 
 		default:
-			match.CurrentRound.WinnerSide = "UNKNOWN"
+			round.WinnerSide = "UNKNOWN"
 		}
+
+		if winner, ok := match.Teams[round.WinnerTeamName]; ok {
+			round.WinnerTeamID = winner.ID
+		}
+
+		log.Printf(
+			"Winner: %s - TeamID: %d",
+			round.WinnerTeamName,
+			round.WinnerTeamID,
+		)
 
 		ctMoney := 0
-
-		for _, player := range p.GameState().
-			TeamCounterTerrorists().
-			Members() {
-
+		for _, player := range p.GameState().TeamCounterTerrorists().Members() {
 			ctMoney += player.Money()
 		}
+		round.CTMoney = ctMoney
 
 		tMoney := 0
-
-		for _, player := range p.GameState().
-			TeamTerrorists().
-			Members() {
-
+		for _, player := range p.GameState().TeamTerrorists().Members() {
 			tMoney += player.Money()
 		}
+		round.TMoney = tMoney
 
-		match.CurrentRound.CTMoney = ctMoney
-		match.CurrentRound.TMoney = tMoney
+		// TODO:
+		// round.Reason = e.Reason.String()
 
-		// Depois podemos mapear o enum corretamente
-		// match.CurrentRound.Reason = e.Reason.String()
-
-		// encerra round atual
 		match.CurrentRound = nil
 	})
 }
