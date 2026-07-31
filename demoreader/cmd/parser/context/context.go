@@ -11,7 +11,11 @@ type MatchContext struct {
 
 	Players map[uint64]*domain.Player
 
+	Weapons map[string]*domain.Weapon
+
 	Rounds []*domain.Round
+
+	CurrentRound *domain.Round
 
 	Kills []*domain.Kill
 
@@ -23,5 +27,7 @@ func NewMatchContext() *MatchContext {
 		Players: make(map[uint64]*domain.Player),
 		Rounds:  make([]*domain.Round, 0),
 		Kills:   make([]*domain.Kill, 0),
+		Teams:   make(map[string]*domain.Team),
+		Weapons: make(map[string]*domain.Weapon),
 	}
 }

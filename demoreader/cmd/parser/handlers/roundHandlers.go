@@ -14,62 +14,80 @@ func NewRoundHandler() *RoundHandler {
 	return &RoundHandler{}
 }
 
-func (h *RoundHandler) RegisterRoundHandlers(p dem.Parser, match *context.MatchContext) {
+func (h *RoundHandler) RegisterRoundHandlers(
+	p dem.Parser,
+	match *context.MatchContext,
+) {
 
 	p.RegisterEventHandler(func(e events.RoundStart) {
 
 		round := &domain.Round{
-			Number: len(match.Rounds) + 1,
-			Start:  p.GameState().IngameTick(),
+			MatchID: match.Match.ID,
+			Number:  len(match.Rounds) + 1,
+			Start:   p.GameState().IngameTick(),
 		}
 
-		match.Rounds = append(match.Rounds, round)
+		match.Rounds = append(
+			match.Rounds,
+			round,
+		)
+
+		match.CurrentRound = round
 	})
 
 	p.RegisterEventHandler(func(e events.RoundFreezetimeEnd) {
 
-		if len(match.Rounds) == 0 {
+		if match.CurrentRound == nil {
 			return
 		}
 
-		round := match.Rounds[len(match.Rounds)-1]
-
-		round.FreezeEnd = p.GameState().IngameTick()
+		match.CurrentRound.FreezeEnd =
+			p.GameState().IngameTick()
 	})
 
 	p.RegisterEventHandler(func(e events.RoundEnd) {
 
-		if len(match.Rounds) == 0 {
+		if match.CurrentRound == nil {
 			return
 		}
 
-		round := match.Rounds[len(match.Rounds)-1]
-
 		switch e.Winner {
+
 		case common.TeamCounterTerrorists:
-			round.WinnerSide = "CT"
+			match.CurrentRound.WinnerSide = "CT"
+
 		case common.TeamTerrorists:
-			round.WinnerSide = "T"
+			match.CurrentRound.WinnerSide = "T"
+
 		default:
-			round.WinnerSide = "Unknown"
+			match.CurrentRound.WinnerSide = "UNKNOWN"
 		}
 
-		round.WinnerSide = round.WinnerSide
-
-		// TODO:
-		// round.Reason = convertRoundEndReason(e.Reason)
-
-		// Economia do fim do round
 		ctMoney := 0
-		for _, player := range p.GameState().TeamCounterTerrorists().Members() {
+
+		for _, player := range p.GameState().
+			TeamCounterTerrorists().
+			Members() {
+
 			ctMoney += player.Money()
 		}
-		round.CTMoney = ctMoney
 
 		tMoney := 0
-		for _, player := range p.GameState().TeamTerrorists().Members() {
+
+		for _, player := range p.GameState().
+			TeamTerrorists().
+			Members() {
+
 			tMoney += player.Money()
 		}
-		round.TMoney = tMoney
+
+		match.CurrentRound.CTMoney = ctMoney
+		match.CurrentRound.TMoney = tMoney
+
+		// Depois podemos mapear o enum corretamente
+		// match.CurrentRound.Reason = e.Reason.String()
+
+		// encerra round atual
+		match.CurrentRound = nil
 	})
 }

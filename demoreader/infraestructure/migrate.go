@@ -8,6 +8,7 @@ import (
 func MigrateUp(Db *gorm.DB) {
 	// ordem respeita dependências de chaves estrangeiras
 	Db.AutoMigrate(
+		&domain.Weapon{},
 		&domain.Role{},
 		&domain.Team{},
 		&domain.Player{},
@@ -22,10 +23,11 @@ func MigrateUp(Db *gorm.DB) {
 func MigrateDown(Db *gorm.DB) {
 	// drop na ordem inversa para evitar violação de FK
 	Db.Migrator().DropTable(
+		&domain.Weapon{},
 		&domain.PlayerRoundStats{},
 		&domain.Kill{},
 		&domain.Round{},
-		&domain.Demo{},
+		// &domain.Demo{},
 		&domain.Match{},
 		&domain.Player{},
 		&domain.Team{},

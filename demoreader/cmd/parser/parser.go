@@ -13,8 +13,9 @@ type DemoParser struct {
 	db *gorm.DB
 
 	playerHandler *handlers.PlayerHandler
-	// roundHandler  *handlers.RoundHandler
-	// killHandler   *handlers.KillHandler
+	roundHandler  *handlers.RoundHandler
+	killHandler   *handlers.KillHandler
+	weaponHandler *handlers.WeaponHandler
 
 	save *Save
 }
@@ -24,8 +25,9 @@ func New(db *gorm.DB) *DemoParser {
 		db: db,
 
 		playerHandler: handlers.NewPlayerHandler(),
-		// roundHandler:  handlers.NewRoundHandler(),
-		// killHandler:   handlers.NewKillHandler(),
+		roundHandler:  handlers.NewRoundHandler(),
+		killHandler:   handlers.NewKillHandler(),
+		weaponHandler: handlers.NewWeaponHandler(),
 
 		save: NewSave(db),
 	}
@@ -57,7 +59,9 @@ func (p *DemoParser) registerHandlers(parser dem.Parser, match *context.MatchCon
 
 	p.playerHandler.RegisterPlayerHandlers(parser, match)
 
-	// p.roundHandler.RegisterRoundHandlers(parser, match)
+	p.roundHandler.RegisterRoundHandlers(parser, match)
 
-	// p.killHandler.RegisterKillHandlers(parser, match)
+	p.killHandler.RegisterKillHandlers(parser, match)
+
+	p.weaponHandler.RegisterWeaponHandlers(parser, match)
 }
