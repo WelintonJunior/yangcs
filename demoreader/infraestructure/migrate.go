@@ -13,6 +13,7 @@ func MigrateUp(Db *gorm.DB) {
 		&domain.Team{},
 		&domain.Player{},
 		&domain.Match{},
+		&domain.Maps{},
 		&domain.Demo{},
 		&domain.Round{},
 		&domain.Kill{},
@@ -23,14 +24,15 @@ func MigrateUp(Db *gorm.DB) {
 func MigrateDown(Db *gorm.DB) {
 	// drop na ordem inversa para evitar violação de FK
 	Db.Migrator().DropTable(
-		&domain.Weapon{},
 		&domain.PlayerRoundStats{},
 		&domain.Kill{},
 		&domain.Round{},
+		&domain.Maps{},
 		// &domain.Demo{},
 		&domain.Match{},
 		&domain.Player{},
 		&domain.Team{},
 		&domain.Role{},
+		&domain.Weapon{},
 	)
 }

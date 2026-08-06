@@ -23,7 +23,7 @@ func (h *RoundHandler) RegisterRoundHandlers(
 
 	p.RegisterEventHandler(func(e events.RoundStart) {
 		round := &domain.Round{
-			MatchID: match.Match.ID,
+			MatchID: uint(match.Match.MatchID),
 			Number:  len(match.Rounds) + 1,
 			Start:   p.GameState().IngameTick(),
 		}

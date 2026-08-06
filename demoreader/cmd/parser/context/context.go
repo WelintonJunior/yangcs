@@ -7,6 +7,8 @@ type MatchContext struct {
 
 	Match domain.Match
 
+	Map map[string]*domain.Maps
+
 	Teams map[string]*domain.Team
 
 	Players map[uint64]*domain.Player
@@ -28,6 +30,7 @@ func NewMatchContext() *MatchContext {
 		Rounds:  make([]*domain.Round, 0),
 		Kills:   make([]*domain.Kill, 0),
 		Teams:   make(map[string]*domain.Team),
+		Map:     make(map[string]*domain.Maps),
 		Weapons: make(map[string]*domain.Weapon),
 	}
 }

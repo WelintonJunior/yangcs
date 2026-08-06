@@ -18,53 +18,23 @@ func (h *MatchHandler) RegisterMatchHandlers(
 ) {
 
 	p.RegisterEventHandler(func(e events.RoundStart) {
-
+		// Popula dados gerais da partida na primeira rodada
 		if match.Match.Team1Name != "" {
 			return
 		}
 
 		match.Match.Team1Name = p.GameState().TeamCounterTerrorists().ClanName()
 		match.Match.Team2Name = p.GameState().TeamTerrorists().ClanName()
-		match.Match.MapName = p.Header().MapName
 	})
 
 	p.RegisterEventHandler(func(e events.MatchStart) {
-
-		ct := p.GameState().TeamCounterTerrorists()
-		t := p.GameState().TeamTerrorists()
-
-		match.Match.MapName = p.Header().MapName
-
-		// Guarda os nomes dos times.
-		match.Match.Team1Name = ct.ClanName()
-		match.Match.Team2Name = t.ClanName()
-
-		// Esses campos serão preenchidos futuramente pela HLTV.
-		//
-		// match.Match.MatchID
-		// match.Match.Event
-		// match.Match.MatchDate
-		// match.Match.Format
-		// match.Match.Stars
-		// match.Match.MatchURL
+		// Aqui você pode popular dados adicionais da partida
+		// como Event, Format, Stars, MatchURL que virão da HLTV
+		// por enquanto deixamos vazio
 	})
 
-	// Ao final da partida temos o placar definitivo.
 	p.RegisterEventHandler(func(e events.RoundEndOfficial) {
-
-		ct := p.GameState().TeamCounterTerrorists()
-		t := p.GameState().TeamTerrorists()
-
-		match.Match.Score1 = ct.Score()
-		match.Match.Score2 = t.Score()
-		match.Match.RoundsPlayed = ct.Score() + t.Score()
-
-		if ct.Score() > t.Score() {
-			match.Match.WinnerSide = "CT"
-			match.Match.WinnerName = ct.ClanName()
-		} else {
-			match.Match.WinnerSide = "T"
-			match.Match.WinnerName = t.ClanName()
-		}
+		// Aqui também podemos fazer lógica de finalização da partida
+		// se necessário para o seu ML
 	})
 }

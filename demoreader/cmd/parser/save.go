@@ -36,6 +36,10 @@ func (s *Save) Save(match *context.MatchContext) error {
 		return err
 	}
 
+	if err := s.SaveMaps(match); err != nil {
+		return err
+	}
+
 	if err := s.SaveRounds(match); err != nil {
 		return err
 	}
@@ -50,6 +54,7 @@ func (s *Save) Save(match *context.MatchContext) error {
 func (s *Save) SaveRounds(match *context.MatchContext) error {
 
 	for _, round := range match.Rounds {
+		round.MatchID = uint(match.Match.MatchID)
 
 		if team, ok := match.Teams[round.WinnerTeamName]; ok {
 			round.WinnerTeamID = team.ID
@@ -167,8 +172,11 @@ func (s *Save) SaveMatch(match *context.MatchContext) error {
 		match.Match.Team2ID = team.ID
 	}
 
-	if team, ok := match.Teams[match.Match.WinnerName]; ok {
-		match.Match.WinnerID = team.ID
+	// Só seta WinnerID se houver um vencedor determinado
+	if match.Match.WinnerName != "" {
+		if team, ok := match.Teams[match.Match.WinnerName]; ok {
+			match.Match.WinnerID = &team.ID
+		}
 	}
 
 	var existing domain.Match
@@ -191,6 +199,54 @@ func (s *Save) SaveMatch(match *context.MatchContext) error {
 	}
 
 	match.Match.ID = existing.ID
+
+	return nil
+}
+
+func (s *Save) SaveMaps(match *context.MatchContext) error {
+	// Itera sobre cada mapa da partida
+	log.Printf("Salvando %d mapas para a partida %d", len(match.Map), match.Match.MatchID)
+
+	for _, gameMap := range match.Map {
+		// Associa o ID da partida ao mapa
+		gameMap.MatchID = uint(match.Match.MatchID)
+
+		// Determina o vencedor do mapa
+		if gameMap.WinnerName != "" {
+			if team, ok := match.Teams[gameMap.WinnerName]; ok {
+				gameMap.WinnerID = team.ID
+			}
+		}
+
+		log.Printf("Salvando mapa: %s (índice: %d, Score: %d-%d, WinnerSide: %s)",
+			gameMap.MapName, gameMap.MapIndex, gameMap.Score1, gameMap.Score2, gameMap.WinnerSide)
+
+		// Verifica se o mapa já existe no banco
+		var existing domain.Maps
+
+		err := s.db.
+			Where("match_id = ? AND map_name = ?", gameMap.MatchID, gameMap.MapName).
+			First(&existing).Error
+
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// Cria um novo mapa
+			if err := s.db.Create(gameMap).Error; err != nil {
+				log.Printf("erro ao salvar mapa: %v", err)
+				return err
+			}
+			log.Printf("Mapa %s salvo com sucesso", gameMap.MapName)
+		} else if err != nil {
+			log.Printf("erro ao buscar mapa: %v", err)
+			return err
+		} else {
+			// Atualiza o mapa existente
+			if err := s.db.Model(&existing).Updates(gameMap).Error; err != nil {
+				log.Printf("erro ao atualizar mapa: %v", err)
+				return err
+			}
+			log.Printf("Mapa %s atualizado com sucesso", gameMap.MapName)
+		}
+	}
 
 	return nil
 }

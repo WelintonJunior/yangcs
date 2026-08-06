@@ -15,6 +15,7 @@ type DemoParser struct {
 
 	playerHandler *handlers.PlayerHandler
 	matchHandler  *handlers.MatchHandler
+	mapHandler    *handlers.MapHandler
 	roundHandler  *handlers.RoundHandler
 	killHandler   *handlers.KillHandler
 	weaponHandler *handlers.WeaponHandler
@@ -28,6 +29,7 @@ func New(db *gorm.DB) *DemoParser {
 
 		playerHandler: handlers.NewPlayerHandler(),
 		matchHandler:  handlers.NewMatchHandler(),
+		mapHandler:    handlers.NewMapHandler(),
 		roundHandler:  handlers.NewRoundHandler(),
 		killHandler:   handlers.NewKillHandler(),
 		weaponHandler: handlers.NewWeaponHandler(),
@@ -68,6 +70,8 @@ func (p *DemoParser) registerHandlers(parser dem.Parser, match *context.MatchCon
 	p.playerHandler.RegisterPlayerHandlers(parser, match)
 
 	p.matchHandler.RegisterMatchHandlers(parser, match)
+
+	p.mapHandler.RegisterMapHandlers(parser, match)
 
 	p.roundHandler.RegisterRoundHandlers(parser, match)
 
